@@ -1,0 +1,12 @@
+# UAT profile — user acceptance. Same shape as prod but a separate origin/token.
+gateway:
+  security:
+    expected-token: ${GATEWAY_TOKEN}
+  cors:
+    allowed-origins:
+      - ${UI_ORIGIN:https://ui.uat.example.local}
+
+logging:
+  level:
+    com.sample.gateway: INFO
+    org.springframework.cloud.gateway: WARN

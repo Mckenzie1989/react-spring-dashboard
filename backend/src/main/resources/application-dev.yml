@@ -1,0 +1,11 @@
+# DEV profile — local development. Verbose logging, localhost origins, a known dev token.
+gateway:
+  cors:
+    allowed-origins:
+      - http://localhost:5173   # Vite (React) dev server
+      - http://localhost:4200   # Angular dev server
+
+logging:
+  level:
+    com.sample.gateway: DEBUG
+    org.springframework.cloud.gateway: INFO

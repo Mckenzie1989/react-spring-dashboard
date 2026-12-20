@@ -1,0 +1,19 @@
+# PROD profile — hardened. Everything sensitive comes from the environment / secrets manager;
+# no defaults, minimal actuator surface, quiet logging.
+gateway:
+  security:
+    expected-token: ${GATEWAY_TOKEN}
+  cors:
+    allowed-origins:
+      - ${UI_ORIGIN}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+logging:
+  level:
+    root: WARN
+    com.sample.gateway: INFO

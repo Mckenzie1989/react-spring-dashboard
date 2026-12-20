@@ -1,0 +1,12 @@
+# SIT profile — system integration test. Token must be supplied by the environment.
+gateway:
+  security:
+    expected-token: ${GATEWAY_TOKEN}
+  cors:
+    allowed-origins:
+      - ${UI_ORIGIN:https://ui.sit.example.local}
+
+logging:
+  level:
+    com.sample.gateway: INFO
+    org.springframework.cloud.gateway: INFO

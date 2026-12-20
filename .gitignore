@@ -1,0 +1,19 @@
+# --- frontend (Node / Vite) ---
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+
+# --- backend (Maven / Java) ---
+backend/target/
+*.class
+
+# --- misc ---
+.DS_Store
+*.log
+.idea/
+.vscode/
+*.iml
+
+# Angular CLI cache
+frontend/.angular/

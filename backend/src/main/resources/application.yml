@@ -1,0 +1,65 @@
+server:
+  port: 8080
+
+# Base URI the gateway proxies to. Co-hosted here (points back at this app's own port, where
+# the /internal/** handlers live). In a real deployment this is the downstream service's URL,
+# set per profile.
+downstream:
+  base-uri: http://localhost:${server.port}
+
+spring:
+  application:
+    name: api-gateway
+  # Default profile used when none is supplied (override with --spring.profiles.active=sit etc.)
+  profiles:
+    default: dev
+  cloud:
+    gateway:
+      # Config-driven routes. Each has a path predicate, a RewritePath filter that maps the
+      # public /api/** namespace onto the downstream /internal/** handlers, and an added header.
+      # The downstream is proxied over HTTP (NettyRoutingFilter), so the rewrite genuinely
+      # applies. Here the downstream is co-hosted (base-uri points back at this app), modelling a
+      # real "gateway -> service" hop without a second process.
+      # (A third route, /api/user/**, is declared programmatically in RouteConfig.java.)
+      routes:
+        - id: orders-route
+          uri: ${downstream.base-uri}
+          predicates:
+            - Path=/api/orders/**
+          filters:
+            - RewritePath=/api/(?<segment>.*), /internal/$\{segment}
+            - AddRequestHeader=X-Gateway, sample-gateway
+        - id: accounts-route
+          uri: ${downstream.base-uri}
+          predicates:
+            - Path=/api/accounts/**
+          filters:
+            - RewritePath=/api/(?<segment>.*), /internal/$\{segment}
+            - AddRequestHeader=X-Gateway, sample-gateway
+
+# Bound into GatewayProperties (@ConfigurationProperties). In prod the token comes from a
+# secrets manager via the GATEWAY_TOKEN environment variable rather than this default.
+gateway:
+  security:
+    expected-token: ${GATEWAY_TOKEN:dev-token-123}
+    public-paths:
+      - /actuator/**
+      - /fallback
+  cors:
+    allowed-origins:
+      - http://localhost:5173
+      - http://localhost:4200
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.sample.gateway: INFO
+    org.springframework.cloud.gateway: INFO
